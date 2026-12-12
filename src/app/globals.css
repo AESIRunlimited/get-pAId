@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+@theme {
+  --color-void: #000000;
+  --color-void-deep: #05070c;
+  --color-panel: #060911;
+  --color-panel-raised: #0b0f19;
+  --color-edge: #1e293b;
+  --color-royal: #2563eb;
+  --color-royal-bright: #3b82f6;
+  --color-silver: #cbd5e1;
+  --color-silver-dim: #94a3b8;
+  --color-cyan-pulse: #00f0ff;
+  --color-cyan-soft: #22d3ee;
+  --color-crimson: #ff2a55;
+
+  --font-mono: "JetBrains Mono", "SF Mono", "Cascadia Mono", Menlo, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: #000;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: radial-gradient(1200px 800px at 70% -10%, rgba(37, 99, 235, 0.14), transparent 60%),
+    radial-gradient(900px 700px at 10% 110%, rgba(0, 240, 255, 0.06), transparent 55%),
+    #000000;
+  color: #e2e8f0;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(0, 240, 255, 0.25);
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(11, 15, 25, 0.85), rgba(6, 9, 17, 0.92));
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  backdrop-filter: blur(10px);
+}
+
+.panel-active {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.35), 0 0 28px rgba(37, 99, 235, 0.18);
+}
+
+.glow-royal {
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 18px rgba(0, 240, 255, 0.35);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+.grid-fade {
+  background-image: linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 100%);
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.96); opacity: 0.9; }
+  70% { transform: scale(1.06); opacity: 0.25; }
+  100% { transform: scale(0.96); opacity: 0.9; }
+}
+
+.pulse-ring {
+  animation: pulse-ring 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.sweep::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(0, 240, 255, 0.18), transparent);
+  animation: sweep 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .pulse-ring, .sweep::after { animation: none; }
+}
