@@ -254,36 +254,53 @@ alter table public.usage_periods enable row level security;
 alter table public.stripe_webhook_events enable row level security;
 
 -- User-scoped policies: owner-only access. Service role bypasses RLS for webhooks/executions.
+-- Drop-then-create keeps the migration idempotent for partial prior runs.
 do $$
-declare
-  t text;
-  user_col text;
+declare t text;
 begin
-  foreach t, user_col in array array[
-    ['projects', 'user_id'],
-    ['questionnaire_sessions', 'user_id'],
-    ['questionnaire_answers', 'user_id'],
-    ['scan_runs', 'user_id'],
-    ['unified_plans', 'user_id'],
-    ['plan_action_items', 'user_id'],
-    ['stripe_connections', 'user_id'],
-    ['execution_batches', 'user_id'],
-    ['execution_step_logs', 'user_id'],
-    ['audit_logs', 'user_id'],
-    ['secret_reveals', 'user_id'],
-    ['billing_customers', 'user_id'],
-    ['user_entitlements', 'user_id'],
-    ['usage_periods', 'user_id']
+  foreach t in array array[
+    'projects', 'questionnaire_sessions', 'questionnaire_answers', 'scan_runs',
+    'unified_plans', 'plan_action_items', 'stripe_connections', 'execution_batches',
+    'execution_step_logs', 'audit_logs', 'secret_reveals', 'billing_customers',
+    'user_entitlements', 'usage_periods'
   ]
   loop
-    execute format(
-      'create policy %I on public.%I for all using (auth.uid() = %I) with check (auth.uid() = %I);',
-      t || '_owner_all', t, user_col, user_col
-    );
+    execute format('drop policy if exists %I on public.%I;', t || '_owner_all', t);
   end loop;
 end $$;
 
+create policy projects_owner_all on public.projects
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy questionnaire_sessions_owner_all on public.questionnaire_sessions
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy questionnaire_answers_owner_all on public.questionnaire_answers
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy scan_runs_owner_all on public.scan_runs
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy unified_plans_owner_all on public.unified_plans
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy plan_action_items_owner_all on public.plan_action_items
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy stripe_connections_owner_all on public.stripe_connections
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy execution_batches_owner_all on public.execution_batches
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy execution_step_logs_owner_all on public.execution_step_logs
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy audit_logs_owner_all on public.audit_logs
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy secret_reveals_owner_all on public.secret_reveals
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy billing_customers_owner_all on public.billing_customers
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy user_entitlements_owner_all on public.user_entitlements
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+create policy usage_periods_owner_all on public.usage_periods
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
 -- stripe_webhook_events is written by the service-role webhook handler only.
+drop policy if exists stripe_webhook_events_service_insert on public.stripe_webhook_events;
+drop policy if exists stripe_webhook_events_service_update on public.stripe_webhook_events;
 create policy stripe_webhook_events_service_insert on public.stripe_webhook_events
   for insert with check (true);
 create policy stripe_webhook_events_service_update on public.stripe_webhook_events
@@ -305,6 +322,7 @@ begin
     'projects', 'questionnaire_sessions', 'stripe_connections', 'billing_customers', 'usage_periods'
   ]
   loop
+    execute format('drop trigger if exists %I on public.%I;', t || '_touch', t);
     execute format(
       'create trigger %I before update on public.%I for each row execute function public.touch_updated_at();',
       t || '_touch', t
